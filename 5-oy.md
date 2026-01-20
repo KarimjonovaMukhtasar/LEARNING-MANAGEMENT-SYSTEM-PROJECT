@@ -101,17 +101,17 @@ ExamAnswer = variantA | variantB | variantC | variantD
     id SERIAL PRIMARY KEY,
     userId INTEGER UNIQUE NOT NULL,
     courseId UUID,
-    groupId INTEGER,
+    unitId INTEGER,
     lessonId UUID,
     url TEXT, 
     updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE,
     FOREIGN KEY ("courseId") REFERENCES "Course"("id"),
-    FOREIGN KEY ("groupId") REFERENCES "LessonGroup"("id"),
+    FOREIGN KEY ("unitId") REFERENCES "Unit"("id"),
     FOREIGN KEY ("lessonId") REFERENCES "Lesson"("id")
 ```
-### LessonBo'lim
+### Unit
 ```
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -126,11 +126,11 @@ ExamAnswer = variantA | variantB | variantC | variantD
     name TEXT NOT NULL,
     about TEXT NOT NULL,
     video TEXT NOT NULL,
-    bolimId INTEGER NOT NULL,
+    unitId INTEGER NOT NULL,
     updatedAt TIMESTAMP,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY ("groupId") REFERENCES "LessonGroup"("id")
+    FOREIGN KEY ("unitId") REFERENCES "Unit"("id")
 ```
 ### LessonView
 ```
@@ -186,15 +186,15 @@ ExamAnswer = variantA | variantB | variantC | variantD
     variantC TEXT NOT NULL,
     variantD TEXT NOT NULL,
     answer "ExamAnswer" NOT NULL,
-    lessonBolimId INTEGER NOT NULL,
+    unitId INTEGER NOT NULL,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY ("lessonGroupId") REFERENCES "LessonGroup"("id") ON DELETE CASCADE ON UPDATE CASCADE
+    FOREIGN KEY ("unitId") REFERENCES "Unit"("id") ON DELETE CASCADE ON UPDATE CASCADE
 ```
 ### ExamResult
 ```
     id SERIAL PRIMARY KEY,
-    lessonGroupId INTEGER NOT NULL,
+    unitId INTEGER NOT NULL,
     userId INTEGER NOT NULL,
     passed BOOLEAN NOT NULL,
     corrects INTEGER NOT NULL,

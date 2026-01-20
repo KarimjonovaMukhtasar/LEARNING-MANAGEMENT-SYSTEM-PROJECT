@@ -7,7 +7,7 @@ import  cookieParser from "cookie-parser"
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
-  app.setGlobalPrefix("api/v1");
+  app.setGlobalPrefix("api");
   app.use(cookieParser())
   app.useGlobalPipes(
     new ValidationPipe({
@@ -17,8 +17,8 @@ async function bootstrap() {
     })
   )
   const config = new DocumentBuilder()
-    .setTitle("MOVIES SITE PROJECT")
-    .setDescription("Amazing site to watch movies")
+    .setTitle("LEARNING MANAGEMENT SYSTEM")
+    .setDescription("Amazing site to bring learners and mentors together")
     .setVersion("1.0")
     .addBearerAuth()
     .addApiKey(

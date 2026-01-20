@@ -1,0 +1,352 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  MENTOR
+  ASSISTANT
+  STUDENT
+}
+
+enum CourseLevel {
+  BEGINNER
+  PRE_INTERMEDIATE
+  INTERMEDIATE
+  UPPER_INTERMEDIATE
+  ADVANCED
+}
+
+enum PaidVia {
+  PAYME
+  CLICK
+  CASH
+}
+
+enum HomeworkStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ExamAnswer {
+  variantA
+  variantB
+  variantC
+  variantD
+}
+
+model Users {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  password  String
+  role      UserRole @default(STUDENT)
+  fullName  String
+  image     String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  mentorProfiles      MentorProfile[]
+  assignedCourses     AssignedCourse[]
+  purchasedCourses    PurchasedCourse[]
+  ratings             Rating[]
+  lastActivities      LastActivity[]
+  lessonViews         LessonView[]
+  homeworkSubmissions HomeworkSubmission[]
+  examResults         ExamResult[]
+  questions           Question[]
+  questionAnswers     QuestionAnswer[]
+
+  @@map("users")
+}
+
+model MentorProfile {
+  id         String   @id @default(uuid())
+  about      String?
+  job        String
+  experience Int
+  telegram   String?
+  instagram  String?
+  linkedin   String?
+  facebook   String?
+  github     String?
+  website    String?
+  userId     String
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  users   Users   @relation(fields: [userId], references: [id])
+  courses Course[]
+
+  @@map("mentor_profiles")
+}
+
+model CourseCategory {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  courses   Course[]
+
+  @@map("course_categories")
+}
+
+model Course {
+  id         String      @id @default(uuid())
+  name       String      @unique
+  about      String
+  price      Decimal
+  banner     String
+  introVideo String?
+  level      CourseLevel
+  published  Boolean     @default(false)
+  categoryId String
+  mentorId   String
+  createdAt  DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime    @updatedAt @db.Timestamptz(6)
+
+  category         CourseCategory    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  mentor           MentorProfile     @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  assignedCourse   AssignedCourse[]
+  purchasedCourses PurchasedCourse[]
+  ratings          Rating[]
+  lastActivities   LastActivity[]
+  units            Unit[]
+  questions        Question[]
+
+  @@map("courses")
+}
+
+model AssignedCourse {
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@map("assigned_courses")
+}
+
+model PurchasedCourse {
+  courseId    String
+  userId      String
+  amount      Decimal  @db.Decimal(10, 2)
+  paidVia     PaidVia
+  purchasedAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("purchased_courses")
+  @@unique([courseId, userId])
+
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  rate      Int
+  comment   String?
+  courseId  String
+  userId    String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@map("ratings")
+}
+
+model Unit {
+  id        String   @id @default(uuid())
+  name      String   
+  courseId  String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  course         Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons        Lesson[]
+  lastActivities LastActivity[]
+  exams          Exam[]
+  examResults    ExamResult[]
+
+  @@map("units")
+  @@unique([courseId, name])
+}
+
+model Lesson {
+  id        String   @id @default(uuid())
+  name      String   
+  about     String
+  video     String
+  unitId    String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  unit           Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  lastActivities LastActivity[]
+  lessonViews    LessonView[]
+  lessonFiles    LessonFile[]
+  homework       Homework?
+
+  @@map("lessons")
+  @@unique([unitId, name])
+
+}
+
+model LastActivity {
+  id        String   @id @default(uuid())
+  userId    String
+  courseId  String
+  unitId    String
+  lessonId  String
+  url       String
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@map("last_activities")
+  @@unique([userId, courseId])
+}
+
+model LessonView {
+  lessonId String
+  userId   String
+  view     Boolean
+  viewedAt DateTime @default(now())
+
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, userId])
+  @@map("lesson_views")
+}
+
+model LessonFile {
+  id       String @id @default(uuid())
+  file     String
+  note     String
+  lessonId String
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("lesson_files")
+}
+
+model Homework {
+  id       String  @id @default(uuid())
+  task     String
+  file     String?
+  lessonId String  @unique
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  createdAt           DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(6)
+  homeworkSubmissions HomeworkSubmission[]
+
+  @@map("homeworks")
+}
+
+model HomeworkSubmission {
+  id         String         @id @default(uuid())
+  text       String
+  file       String
+  reason     String?
+  status     HomeworkStatus @default(PENDING)
+  homeworkId String
+  userId     String
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(6)
+
+  homework Homework @relation(fields: [homeworkId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     Users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("homework_submissions")
+}
+
+model Exam {
+  id        String     @id @default(uuid())
+  question  String
+  variantA  String
+  variantB  String
+  variantC  String
+  variantD  String
+  answer    ExamAnswer
+  unitId    String
+  createdAt DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(6)
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@map("exams")
+}
+
+model ExamResult {
+  id        String   @id @default(uuid())
+  userId    String
+  unitId    String
+  passed    Boolean
+  corrects  Int
+  wrongs    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit Unit  @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@map("exam_results")
+  @@unique([userId, unitId])
+
+}
+
+model Question {
+  id        String   @id @default(uuid())
+  userId    String
+  courseId  String
+  text      String
+  file      String?
+  read      Boolean  @default(false)
+  readAt    DateTime?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user           Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course         Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  questionAnswer QuestionAnswer?
+
+  @@map("questions")
+}
+
+model QuestionAnswer {
+  id         String   @id @default(uuid())
+  questionId String   @unique
+  userId     String
+  text       String
+  file       String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("question_answers")
+}
