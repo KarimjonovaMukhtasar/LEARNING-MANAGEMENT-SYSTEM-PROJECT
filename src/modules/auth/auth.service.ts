@@ -122,7 +122,7 @@ export class AuthService {
       }),
       300,
     );
-    let message = ""
+    let message = '';
     if (dto.type === VerificationTypes.REGISTER) {
       message = `Fixoo platformasidan ro'yxatdan o'tish uchun tasdiqlash kodi: ${otp}. Kodni hech kimga bermang!`;
     } else if (dto.type === VerificationTypes.RESET_PASSWORD) {
@@ -150,7 +150,7 @@ export class AuthService {
       upperCaseAlphabets: false,
       specialChars: false,
     });
-    const redisKey = `otp:register:${payload.phone}`;
+    const redisKey = `${payload.phone}`;
     await this.redisService.del(redisKey);
     await this.redisService.set(
       redisKey,
@@ -182,10 +182,14 @@ export class AuthService {
         message: `THIS OTP DOES NOT EXIST OR IS EXPIRED, RETRY WITH SEND OTP AGAIN`,
       };
     }
-    if (checkOtp !== otp) {
+    const parsed = JSON.parse(checkOtp);
+    if (parsed.type !== dto.type) {
+      throw new BadRequestException('OTP TYPE MISMATCH');
+    }
+    if (parsed.otp !== otp) {
       return {
         success: false,
-        message: `INVALID OTP!`,
+        message: 'INVALID OTP!',
       };
     }
     const newUser = await this.prisma.users.findUnique({ where: { phone } });
@@ -317,59 +321,67 @@ export class AuthService {
     };
   }
 
-  async resetPassword(payload: ResetPasswordDto){
-     if (payload.type !== VerificationTypes.RESET_PASSWORD) {
-      throw new BadRequestException('INVALID OTP TYPE');
-    }
-    const redisKey = `${payload.phone}`;
-    const checkOtp = await this.redisService.get(redisKey);
-    if (!checkOtp) {
+  async resetPassword(payload: ResetPasswordDto) {
+    const { phone, otp, type } = payload;
+    const redisKey = phone;
+    const redisData = await this.redisService.get(redisKey);
+    if (!redisData) {
       return {
         success: false,
-        message: `THIS OTP DOES NOT EXIST OR IS EXPIRED, RETRY WITH SEND OTP AGAIN`,
+        message: 'OTP EXPIRED OR NOT FOUND',
       };
     }
-    if (checkOtp !== payload.otp) {
+    const parsed = JSON.parse(redisData);
+    if (parsed.type !== type) {
+      throw new BadRequestException('OTP TYPE MISMATCH');
+    }
+    if (parsed.otp !== otp) {
       return {
         success: false,
-        message: `INVALID OTP!`,
+        message: 'INVALID OTP!',
       };
     }
-     await this.redisService.del(redisKey);
-     const password = await bcrypt.hash(payload.password, 10)
-     const user = await this.prisma.users.update({where: {phone: payload.phone}, data: {password}})
-     return {
+    await this.redisService.del(redisKey);
+    const password = await bcrypt.hash(payload.password, 10);
+    const user = await this.prisma.users.update({
+      where: { phone: payload.phone },
+      data: { password },
+    });
+    return {
       success: true,
-      message: `SUCCESSFULLY UPDATED THE PASSWORD!`
-     }
+      message: `SUCCESSFULLY UPDATED THE PASSWORD!`,
+    };
   }
 
-  async editPhone(payload: EditPhoneDto, req: Request){
-    if (payload.type !== VerificationTypes.EDIT_PHONE) {
-      throw new BadRequestException('INVALID OTP TYPE');
-    }
-     const redisKey = `${payload.phone}`;
-    const checkOtp = await this.redisService.get(redisKey);
-    if (!checkOtp) {
+  async editPhone(payload: EditPhoneDto, req: Request) {
+    const { phone, otp, type } = payload;
+    const redisKey = phone;
+    const redisData = await this.redisService.get(redisKey);
+    if (!redisData) {
       return {
         success: false,
-        message: `THIS OTP DOES NOT EXIST OR IS EXPIRED, RETRY WITH SEND OTP AGAIN`,
+        message: 'OTP EXPIRED OR NOT FOUND',
       };
     }
-    if (checkOtp !== payload.otp) {
+    const parsed = JSON.parse(redisData);
+    if (parsed.type !== type) {
+      throw new BadRequestException('OTP TYPE MISMATCH');
+    }
+    if (parsed.otp !== otp) {
       return {
         success: false,
-        message: `INVALID OTP!`,
+        message: 'INVALID OTP!',
       };
     }
-     await this.redisService.del(redisKey);
-     const { id } = req['user'].id
-     const user = await this.prisma.users.update({where: {id}, data: {phone: payload.phone}})
-     return {
+    await this.redisService.del(redisKey);
+    const { id } = req['user'].id;
+    const user = await this.prisma.users.update({
+      where: { id },
+      data: { phone: payload.phone },
+    });
+    return {
       success: true,
-      message: `SUCCESSFULLY UPDATED THE PHONE NUMBER!`
-     }
-
+      message: `SUCCESSFULLY UPDATED THE PHONE NUMBER!`,
+    };
   }
-  
 }

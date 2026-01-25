@@ -97,7 +97,7 @@ export class AuthController {
     return this.authService.resetPassword(payload)
   }
 
-   @ApiOperation({ summary: " { STUDENT, ADMIN, MENTOR }" })
+  @ApiOperation({ summary: " { STUDENT, ADMIN, MENTOR }" })
   @ApiSecurity('cookie-auth-key')
   @UseGuards(AuthGuard)
   @Post('edit-phone')

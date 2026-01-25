@@ -3,10 +3,16 @@ import { AppModule } from "./app.module";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { ValidationPipe } from "@nestjs/common";
 import  cookieParser from "cookie-parser"
+import { AppLogger } from "./common/logger/logger.service";
+import { AllExceptionsFilter } from "./common/exceptionFilters/allException.Filters";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
+
+  app.useLogger(new AppLogger());
+  app.useGlobalFilters(new AllExceptionsFilter());
   app.setGlobalPrefix("api");
   app.use(cookieParser())
   app.useGlobalPipes(

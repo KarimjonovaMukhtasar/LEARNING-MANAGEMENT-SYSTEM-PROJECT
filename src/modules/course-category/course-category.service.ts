@@ -4,7 +4,7 @@ import { UpdateCourseCategoryDto } from './dto/update-course-category.dto';
 
 @Injectable()
 export class CourseCategoryService {
-  create(createCourseCategoryDto: CreateCourseCategoryDto) {
+  create(payload: CreateCourseCategoryDto) {
     return 'This action adds a new courseCategory';
   }
 
@@ -12,15 +12,17 @@ export class CourseCategoryService {
     return `This action returns all courseCategory`;
   }
 
-  findOne(id: number) {
+  findOne(id: string) {
     return `This action returns a #${id} courseCategory`;
   }
 
-  update(id: number, updateCourseCategoryDto: UpdateCourseCategoryDto) {
-    return `This action updates a #${id} courseCategory`;
+  update(id: string, payload: UpdateCourseCategoryDto) {
+    return {
+      data: payload
+    }
   }
 
-  remove(id: number) {
+  delete(id: string) {
     return `This action removes a #${id} courseCategory`;
   }
 }

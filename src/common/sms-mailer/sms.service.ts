@@ -25,7 +25,6 @@ export class SmsService {
                     }
                 }
             )
-
             console.log(`SMS yuborildi: ${message} -> ${phone}`)
         } catch (error) {
             console.error('SMS yuborishda xatolik:', error)

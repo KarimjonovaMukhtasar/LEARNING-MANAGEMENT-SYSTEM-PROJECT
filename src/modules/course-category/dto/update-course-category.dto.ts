@@ -1,4 +1,12 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateCourseCategoryDto } from './create-course-category.dto';
+import { ApiProperty} from '@nestjs/swagger';
+import { IsNotEmpty, IsString } from 'class-validator';
 
-export class UpdateCourseCategoryDto extends PartialType(CreateCourseCategoryDto) {}
+export class UpdateCourseCategoryDto{
+    @ApiProperty({
+            example: 'PROGRAMMING',
+            description: 'The lessons on Programming!',
+          })
+          @IsString()
+          @IsNotEmpty()
+          name: string;
+}

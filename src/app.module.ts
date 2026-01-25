@@ -7,6 +7,7 @@ import { ConfigService } from "@nestjs/config";
 import { ConfigModule } from "@nestjs/config";
 import { PrismaModule } from "./prisma/prisma.module";
 import { AuthModule } from './modules/auth/auth.module';
+import { ProfileModule } from "./modules/profile/profile.module";
 // import { UsersModule } from './modules/users/users.module';
 // import { MentorProfileModule } from './modules/mentor-profile/mentor-profile.module';
 // import { CourseCategoryModule } from './modules/course-category/course-category.module';
@@ -46,6 +47,7 @@ import { AuthModule } from './modules/auth/auth.module';
   cloudinary_url: process.env.CLOUDINARY_URL,
 }),
     AuthModule,
+    ProfileModule
     // UsersModule,
     // MentorProfileModule,
     // CourseCategoryModule,
