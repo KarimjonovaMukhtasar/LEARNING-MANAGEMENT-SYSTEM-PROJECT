@@ -18,8 +18,8 @@ export class FileUploadController {
   @UseInterceptors(FileInterceptor('file', {
     storage: multer.memoryStorage(),
      fileFilter: (req, file, cb) => {
-    if (!file.mimetype.match(/^(image|video)\//)) {
-      return cb(new BadRequestException('Only image and video files are allowed!'), false);
+    if (!file.mimetype.match(/^(image|video|application)\//)) {
+      return cb(new BadRequestException('Only image, video and document files are allowed!'), false);
     }
     cb(null, true);
   },

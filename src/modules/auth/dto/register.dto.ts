@@ -39,6 +39,14 @@ export class RegisterDto {
   @IsNotEmpty()
   password: string;
 
+    @ApiProperty({
+    type: 'string',
+    required: false,
+    format: 'binary',
+    example: 'my.photo.jpeg',
+  })
+  image: string;
+
   @ApiProperty({ type: 'string', required: true, example: 'Chrome on Windows' })
   @IsOptional()
   @IsString()

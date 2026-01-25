@@ -21,6 +21,7 @@ async function main() {
       phone: '+998939380883',
       password: await bcrypt.hash('12345', 10),
       role: 'ADMIN',
+      status: true,
     },
   })
 
