@@ -1,17 +1,11 @@
+version: "3.9"
+
 services:
-  backend:
-    build: .   
+  api:
+    image: learning-management-system-project-backend
     container_name: LMS
     ports:
-      - "8080:3000"
+      - "3000:3000"
     env_file:
       - .env
-    depends_on:
-      - redis
-
-  redis:
-    image: redis:7
-    container_name: online-course-redis
-    ports:
-      - "6379:6379"
-    restart: always
+    restart: unless-stopped
