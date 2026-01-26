@@ -1,5 +1,4 @@
-name: deploy learning management system
-
+# name: deploy learning management system
 on:
   push:
     branches:
@@ -20,23 +19,24 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            echo "Go to muxtasar home directory"
+            echo "Creating project folder if it doesn't exist!"
+            mkdir -p /home/muxtasar
             cd /home/muxtasar
 
-            if [ ! -d "lms/.git" ]; then
-              echo "Cloning LMS repository"
-              git clone https://github.com/KarimjonovaMukhtasar/LEARNING-MANAGEMENT-SYSTEM-PROJECT.git lms
-            else
-              echo "Pulling latest changes"
-              cd lms
-              git pull origin main
+            if [ ! -d "Learning-Management-System/.git" ]; then 
+              echo "Cloning repository!" 
+              git clone https://github.com/KarimjonovaMukhtasar/LEARNING-MANAGEMENT-SYSTEM-PROJECT
+            else 
+              echo "Pulling latest changes!"
+              cd LMS  
+              git pull origin main  
             fi
-
+  
             echo "Stopping containers"
             docker compose down
 
             echo "Building containers"
-            docker compose build
+            docker compose build 
 
             echo "Running containers"
             docker compose up -d
