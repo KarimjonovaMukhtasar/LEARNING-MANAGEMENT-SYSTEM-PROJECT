@@ -15,15 +15,6 @@ export class RegisterDto {
   @ApiProperty({
     type: 'string',
     required: true,
-    example: '678907',
-  })
-  @IsString()
-  @IsNotEmpty()
-  otp: string;
-
-  @ApiProperty({
-    type: 'string',
-    required: true,
     example: 'Aziza Hasanova',
   })
   @IsString()
@@ -47,8 +38,8 @@ export class RegisterDto {
   })
   image: string;
 
-  @ApiProperty({ type: 'string', required: true, example: 'Chrome on Windows' })
-  @IsOptional()
-  @IsString()
-  deviceName: string;
+  // @ApiProperty({ type: 'string', required: true, example: 'Chrome on Windows' })
+  // @IsOptional()
+  // @IsString()
+  // deviceName: string;
 }

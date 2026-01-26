@@ -30,7 +30,6 @@ export class CreateCourseDto {
     example: 'TypeScript, NestJS, Prisma',
   })
   @Type(() => Number)
-  @IsDecimal()
   @IsNotEmpty()
   price: number;
 
@@ -55,7 +54,7 @@ export class CreateCourseDto {
     example: 'banner.jpeg',
   })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   banner: string;
 
   @ApiProperty({

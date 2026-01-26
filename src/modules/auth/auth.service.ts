@@ -52,7 +52,6 @@ export class AuthService {
       const normalizedName = registerDto.fullName
         .toLowerCase()
         .replace(/\s+/g, '-');
-      const deviceName = `${registerDto.deviceName}-${normalizedName}-${Date.now()}`;
       return {
         success: true,
         message: "Ro'yxatdan muvaffaqiyatli o'tdingiz!",
@@ -61,7 +60,6 @@ export class AuthService {
           fullName: newUser.fullName,
           role: newUser.role,
           createdAt: newUser.createdAt,
-          deviceName,
         },
       };
     } catch (err) {
