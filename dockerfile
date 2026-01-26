@@ -9,7 +9,8 @@ RUN corepack enable && corepack prepare npm@latest --activate
 COPY package*.json ./
 
 # package-lock.json borligi uchun
-RUN npm ci
+RUN npm ci --legacy-peer-deps
+
 
 # project source
 COPY . .
