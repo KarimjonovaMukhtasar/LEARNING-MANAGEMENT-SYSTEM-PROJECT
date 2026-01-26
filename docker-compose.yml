@@ -3,7 +3,7 @@ version: "3.9"
 services:
   api:
     image: learning-management-system-project-backend
-    container_name: LMS
+    container_name: LMS_BACKEND
     ports:
       - "3000:3000"
     env_file:
