@@ -1,27 +1,17 @@
-version: "3.9"
-
 services:
-  api:
-    build: .
-    container_name: lms_api
+  backend:
+    build: .   
+    container_name: LMS
     ports:
-      - "3000:3000"
+      - "8080:3000"
     env_file:
       - .env
     depends_on:
-      - db
+      - redis
 
-  db:
-    image: postgres:15
-    container_name: lms_db
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: lms
+  redis:
+    image: redis:7
+    container_name: online-course-redis
     ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-volumes:
-  pgdata:
+      - "6379:6379"
+    restart: always
