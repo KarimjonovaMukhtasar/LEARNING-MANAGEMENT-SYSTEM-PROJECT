@@ -2,20 +2,22 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# npm ni corepack orqali activate qilish (ok)
+# Prisma Alpine’da bunga muhtoj
+RUN apk add --no-cache openssl
+
+# npm
 RUN corepack enable && corepack prepare npm@latest --activate
 
-# faqat dependency fayllar
+# deps
 COPY package*.json ./
 
-# package-lock.json borligi uchun
-RUN npm ci --legacy-peer-deps
+# 👇 MUHIM QATOR
+RUN npm ci --legacy-peer-deps --ignore-scripts
 
-
-# project source
+# source
 COPY . .
 
-# prisma client
+# endi prisma ishlaydi
 RUN npx prisma generate
 
 # build
