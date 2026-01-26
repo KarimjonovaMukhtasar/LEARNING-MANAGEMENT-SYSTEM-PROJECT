@@ -5,8 +5,7 @@ RUN corepack enable && corepack prepare npm@latest --activate
 
 COPY package*.json ./
 
-RUN npm install  --legacy-peer-deps
-
+RUN npm install 
 
 COPY . .
 
