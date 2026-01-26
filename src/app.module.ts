@@ -9,17 +9,14 @@ import { PrismaModule } from "./prisma/prisma.module";
 import { AuthModule } from './modules/auth/auth.module';
 import { ProfileModule } from "./modules/profile/profile.module";
 // import { UsersModule } from './modules/users/users.module';
-// import { MentorProfileModule } from './modules/mentor-profile/mentor-profile.module';
-// import { CourseCategoryModule } from './modules/course-category/course-category.module';
-// import { CourseModule } from './modules/course/course.module';
+import { CourseCategoryModule } from './modules/course-category/course-category.module';
+import { CourseModule } from './modules/course/course.module';
 // import { AssignedCourseModule } from './assigned-course/assigned-course.module';
 // import { PurchasedCourseModule } from './purchased-course/purchased-course.module';
 // import { RatingModule } from './rating/rating.module';
-// import { LastActivityModule } from './last-activity/last-activity.module';
-// import { UnitModule } from './unit/unit.module';
-// import { LessonModule } from './lesson/lesson.module';
-// import { LessonViewModule } from './lesson-view/lesson-view.module';
-// import { LessonFileModule } from './lesson-file/lesson-file.module';
+import { UnitModule } from "./modules/unit/unit.module";
+import { LessonModule } from "./modules/lesson/lesson.module"; 
+import { LessonFileModule } from "./modules/lesson-file/lesson-file.module"; 
 // import { HomeworkModule } from './homework/homework.module';
 // import { HomeworkSubmissionModule } from './homework-submission/homework-submission.module';
 // import { ExamModule } from './exam/exam.module';
@@ -30,7 +27,6 @@ import { ProfileModule } from "./modules/profile/profile.module";
 
 @Module({
   imports: [
-    // FileUploadModule,
     PrismaModule,
     ConfigModule.forRoot({ isGlobal: true }),
     CloudinaryModule.forRootAsync({
@@ -47,19 +43,16 @@ import { ProfileModule } from "./modules/profile/profile.module";
   cloudinary_url: process.env.CLOUDINARY_URL,
 }),
     AuthModule,
-    ProfileModule
+    ProfileModule,
     // UsersModule,
-    // MentorProfileModule,
-    // CourseCategoryModule,
-    // CourseModule,
+    CourseCategoryModule,
+    CourseModule,
     // AssignedCourseModule,
     // PurchasedCourseModule,
     // RatingModule,
-    // LastActivityModule,
-    // UnitModule,
-    // LessonModule,
-    // LessonViewModule,
-    // LessonFileModule,
+    UnitModule,
+    LessonModule,
+    LessonFileModule,
     // HomeworkModule,
     // HomeworkSubmissionModule,
     // ExamModule,
