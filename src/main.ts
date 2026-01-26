@@ -9,6 +9,7 @@ import { AllExceptionsFilter } from "./common/exceptionFilters/allException.Filt
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
+    
   });
 
   app.useLogger(new AppLogger());
