@@ -5,7 +5,7 @@ services:
     image: learning-management-system-project-backend
     container_name: LMS_BACKEND
     ports:
-      - "3000:3000"
+      - "3003:3000"
     env_file:
       - .env
     restart: unless-stopped
