@@ -2,27 +2,25 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# Prisma Alpine’da bunga muhtoj
 RUN apk add --no-cache openssl
 
-# npm
 RUN corepack enable && corepack prepare npm@latest --activate
 
 # deps
 COPY package*.json ./
-
-# 👇 MUHIM QATOR
 RUN npm ci --legacy-peer-deps --ignore-scripts
 
 # source
 COPY . .
 
-# endi prisma ishlaydi
+# 👇 FAKE DATABASE_URL (faqat generate uchun)
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/dbname"
+
 RUN npx prisma generate
 
-# build
 RUN npm run build
 
 EXPOSE 3000
 
+# runtime’da REAL DATABASE_URL beriladi
 CMD sh -c "npx prisma migrate deploy && node dist/src/main.js"
