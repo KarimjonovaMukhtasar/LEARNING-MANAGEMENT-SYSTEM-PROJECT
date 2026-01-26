@@ -18,25 +18,28 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
-          script: |
-            echo "Creating project folder if it doesn't exist!"
-            mkdir -p /home/muxtasar
-            cd /home/muxtasar
+      -  script: |
+          echo "Go to home directory"
+          cd /home/muxtasar
 
-            if [ ! -d "Learning-Management-System/.git" ]; then 
-              echo "Cloning repository!" 
-              git clone https://github.com/KarimjonovaMukhtasar/LEARNING-MANAGEMENT-SYSTEM-PROJECT
-            else 
-              echo "Pulling latest changes!"
-              cd LMS  
-              git pull origin main  
-            fi
-  
-            echo "Stopping containers"
-            docker compose down
+          if [ ! -d "LEARNING-MANAGEMENT-SYSTEM-PROJECT/.git" ]; then
+            echo "Cloning repository!"
+          git clone https://github.com/KarimjonovaMukhtasar/LEARNING-MANAGEMENT-SYSTEM-PROJECT.git
+           else
+          echo "Repository already exists, pulling latest changes"
+          cd LEARNING-MANAGEMENT-SYSTEM-PROJECT
+          git pull origin main
+          cd ..
+          fi
 
-            echo "Building containers"
-            docker compose build 
+          echo "Entering project directory"
+          cd LEARNING-MANAGEMENT-SYSTEM-PROJECT
 
-            echo "Running containers"
-            docker compose up -d
+          echo "Stopping containers"
+          docker compose down || true
+
+          echo "Building containers"
+          docker compose build
+
+          echo "Running containers"
+          docker compose up -d
